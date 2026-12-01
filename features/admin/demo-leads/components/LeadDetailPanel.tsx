@@ -29,16 +29,6 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import {
   Ban,
   Copy,
   Flag,
@@ -47,6 +37,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LeadDeleteDialog } from "./LeadDeleteDialog";
 import { leadEntryChannelStyle } from "./LeadEntryChannelBadge";
 import { leadSourceStyle } from "./LeadSourceBadge";
 import { InitialsAvatar } from "@/components/ui/initials-avatar";
@@ -67,7 +58,6 @@ import type {
 } from "@/types/auth.types";
 import {
   useAddDemoLeadNote,
-  useDeleteDemoLead,
   useDemoLeadDetail,
   useUpdateDemoLead,
 } from "@/features/admin/demo-leads/hooks/useDemoLeads";
@@ -129,19 +119,7 @@ export function LeadDetailPanel({
     isError,
     refetch,
   } = useDemoLeadDetail(leadId);
-  const deleteLead = useDeleteDemoLead();
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
-
-  const confirmDelete = () => {
-    if (!detail) return;
-    deleteLead.mutate(detail.lead.id, {
-      onSuccess: () => {
-        setConfirmDeleteOpen(false);
-        onClose();
-        onDeleted?.();
-      },
-    });
-  };
 
   return (
     <>
@@ -173,37 +151,22 @@ export function LeadDetailPanel({
               initialTab={parseDetailTab(initialTab)}
               onTabChange={onTabChange}
               onDelete={() => setConfirmDeleteOpen(true)}
-              isDeleting={deleteLead.isPending}
             />
           )}
         </DrawerContent>
       </Drawer>
 
-      <AlertDialog
-        open={confirmDeleteOpen}
-        onOpenChange={(open) => !open && setConfirmDeleteOpen(false)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("detail.deleteConfirm")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("detail.deleteConfirmDescription", {
-                name: detail?.lead.name || t("card.noName"),
-                phone: formatPhone(detail?.lead.phone),
-              })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("detail.cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmDelete}
-              className="bg-red-600 hover:bg-red-700"
-            >
-              {deleteLead.isPending ? t("detail.deleting") : t("detail.delete")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {detail && (
+        <LeadDeleteDialog
+          lead={detail.lead}
+          isOpen={confirmDeleteOpen}
+          onClose={() => setConfirmDeleteOpen(false)}
+          onDeleted={() => {
+            onClose();
+            onDeleted?.();
+          }}
+        />
+      )}
     </>
   );
 }
@@ -213,13 +176,11 @@ function LeadDetailBody({
   initialTab,
   onTabChange,
   onDelete,
-  isDeleting,
 }: {
   detail: DemoLeadDetail;
   initialTab: DetailTab | null;
   onTabChange?: (tab: string) => void;
   onDelete: () => void;
-  isDeleting: boolean;
 }) {
   const t = useTranslations("admin-demo-leads");
   const locale = useLocale();
@@ -541,7 +502,6 @@ function LeadDetailBody({
           <LeadProfileForm
             lead={lead}
             onDelete={onDelete}
-            isDeleting={isDeleting}
           />
         )}
 
@@ -563,11 +523,9 @@ function LeadDetailBody({
 function LeadProfileForm({
   lead,
   onDelete,
-  isDeleting,
 }: {
   lead: DemoLeadDetailLead;
   onDelete: () => void;
-  isDeleting: boolean;
 }) {
   const t = useTranslations("admin-demo-leads");
   const updateLead = useUpdateDemoLead();
@@ -686,7 +644,6 @@ function LeadProfileForm({
           variant="ghost"
           className="-ml-3 text-red-600 hover:bg-red-50 hover:text-red-700"
           onClick={onDelete}
-          disabled={isDeleting}
         >
           <Trash2 className="mr-2 h-4 w-4" aria-hidden />
           {t("detail.deleteLead")}
