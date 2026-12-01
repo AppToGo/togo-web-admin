@@ -9,9 +9,11 @@ import {
   LogIn,
   Plus,
   ShoppingBag,
+  Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { InitialsAvatar } from "@/components/ui/initials-avatar";
+import { usePlatformPermissions } from "@/features/auth/hooks/usePlatformPermission";
 import type { DemoLead } from "@/types/auth.types";
 import {
   OUTCOME_PILL_CLASS,
@@ -26,10 +28,11 @@ import { LeadEntryChannelBadge } from "./LeadEntryChannelBadge";
 import { LeadTrialBadge } from "./LeadTrialBadge";
 import { LeadSourceBadge } from "./LeadSourceBadge";
 import { LeadActionDialog } from "./LeadActionDialog";
+import { LeadDeleteDialog } from "./LeadDeleteDialog";
 
 /**
  * Tarjeta de un posible cliente en el tablero, en 3 bandas: quién es (y de
- * dónde vino: demo web, WhatsApp demo, manual o Scout), qué
+ * dónde vino: demo web, WhatsApp demo, manual o Scout) con eliminar, qué
  * sigue (la próxima acción en una sola línea, con "+" para agregar otra) y
  * contexto (actividad en la demo y responsable). Toda la tarjeta abre la
  * ficha; los botones internos no.
@@ -44,7 +47,10 @@ export function LeadCard({
   const t = useTranslations("admin-demo-leads");
   const locale = useLocale();
   const tt = t as (key: string) => string;
+  const { can } = usePlatformPermissions();
+  const canManage = can("platform.leads.manage");
   const [isActionOpen, setIsActionOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const business = [
     lead.establishmentName ?? lead.businessName,
     lead.businessType,
@@ -124,6 +130,20 @@ export function LeadCard({
               {safeLabel(tt, `filters.priority.${lead.priority}`, lead.priority)}
             </span>
           )
+        )}
+        {canManage && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsDeleteOpen(true);
+            }}
+            aria-label={t("detail.deleteLead")}
+            title={t("detail.deleteLead")}
+            className="-ml-1.5 -mr-1.5 -mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden />
+          </button>
         )}
       </div>
 
@@ -219,7 +239,7 @@ export function LeadCard({
         <LeadOwnerAvatar lead={lead} />
       </div>
 
-      {isActionOpen && (
+      {(isActionOpen || isDeleteOpen) && (
         // Los eventos de React cruzan el portal del modal: sin esto, un clic
         // adentro llegaría a la tarjeta y abriría la ficha.
         <span
@@ -227,11 +247,20 @@ export function LeadCard({
           onClick={(e) => e.stopPropagation()}
           onKeyDown={(e) => e.stopPropagation()}
         >
-          <LeadActionDialog
-            lead={lead}
-            isOpen
-            onClose={() => setIsActionOpen(false)}
-          />
+          {isActionOpen && (
+            <LeadActionDialog
+              lead={lead}
+              isOpen
+              onClose={() => setIsActionOpen(false)}
+            />
+          )}
+          {isDeleteOpen && (
+            <LeadDeleteDialog
+              lead={lead}
+              isOpen
+              onClose={() => setIsDeleteOpen(false)}
+            />
+          )}
         </span>
       )}
     </div>

@@ -70,7 +70,7 @@
     "deleting": "Eliminando…",
     "cancel": "Cancelar",
     "deleteConfirm": "¿Eliminar este lead?",
-    "deleteConfirmDescription": "Se eliminará a {name} ({phone}) de la lista de posibles clientes.",
+    "deleteConfirmDescription": "Se eliminará a {name} ({phone}) definitivamente, con sus notas, acciones e historial. No se puede deshacer.",
     "loadError": "No se pudo cargar el detalle del lead.",
     "summaryWhatsApp": "Escribió por WhatsApp",
     "summaryInbox": "Se respondió en el inbox",

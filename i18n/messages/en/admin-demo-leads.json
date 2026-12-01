@@ -70,7 +70,7 @@
     "deleting": "Deleting…",
     "cancel": "Cancel",
     "deleteConfirm": "Delete this lead?",
-    "deleteConfirmDescription": "{name} ({phone}) will be removed from the potential customers list.",
+    "deleteConfirmDescription": "{name} ({phone}) will be permanently deleted, along with their notes, actions and history. This cannot be undone.",
     "loadError": "Could not load lead details.",
     "summaryWhatsApp": "Wrote via WhatsApp",
     "summaryInbox": "Replied to themselves in inbox",
